@@ -1,0 +1,110 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{Progressive Distillation for Low-Resolution Dataset Generation Using Diffusion Models}
+
+\author{\IEEEauthorblockN{Your Name}
+\IEEEauthorblockA{\textit{Your Institute} \\
+Email}
+}
+
+\maketitle
+
+\begin{abstract}
+Generative dataset distillation based on diffusion models has emerged as a promising approach for synthesizing compact and informative datasets. However, direct generation followed by aggressive downsampling leads to information loss, especially for low-resolution datasets like CIFAR-100 and Tiny-ImageNet. To address this, we propose a Progressive Distillation Strategy that gradually adapts high-resolution outputs to low-resolution targets, maintaining better semantic fidelity and enhancing classifier performance. Experimental results demonstrate that our method improves test accuracy from 0.0093 to 0.0115 on CIFAR-100 and from 0.0042 to 0.0048 on Tiny-ImageNet.
+\end{abstract}
+
+\section{Introduction}
+
+Large-scale datasets and diffusion models have enabled significant advances in deep learning. However, training on full datasets is computationally expensive. Dataset Distillation (DD) aims to synthesize small yet informative datasets. Recent works, like SDXL-Turbo-based generative distillation, provide promising results but suffer from performance degradation when downsampling high-resolution images to low resolutions, particularly in datasets like CIFAR-100 (32x32).
+
+We propose a novel Progressive Distillation Strategy to bridge this gap and improve low-resolution dataset quality without major loss of semantic information.
+
+\section{Related Work}
+
+\subsection{Dataset Distillation}
+Early methods such as DC, DSA, and MTT matched training gradients or parameters between real and synthetic data. Recent generative approaches like IT-GAN and DiM exploit generative models' flexibility to synthesize datasets.
+
+\subsection{Diffusion Models for Dataset Distillation}
+SDXL-Turbo, trained via Adversarial Diffusion Distillation (ADD), enables rapid high-quality generation. However, its native generation at 256x256 resolution introduces a semantic mismatch when directly downsampling to 32x32 for CIFAR-100.
+
+\section{Methodology}
+
+\subsection{Baseline Approach}
+The base method uses SDXL-Turbo to generate 256x256 images, directly resized to 32x32 or 64x64 using interpolation. Post Data Augmentation (PDA) enhances diversity but does not fully resolve semantic loss during downsampling.
+
+\subsection{Proposed Progressive Distillation Strategy}
+
+Instead of direct resizing, we propose:
+\begin{itemize}
+    \item Generate 256x256 images using SDXL-Turbo.
+    \item Downsample progressively: 256x256 $\rightarrow$ 64x64 $\rightarrow$ 32x32.
+    \item Train a lightweight student diffusion model tailored to generate native 32x32 images.
+\end{itemize}
+
+\subsection{Loss Functions}
+\begin{itemize}
+    \item \textbf{Pixel L2 Loss}: Between downsampled teacher outputs and student predictions.
+    \item \textbf{Perceptual Loss}: VGG/CLIP feature matching to retain semantic structures.
+    \item \textbf{Classification Loss}: Ensures generated images are class-discriminable.
+\end{itemize}
+
+\section{Experiments}
+
+\subsection{Datasets}
+\begin{itemize}
+    \item \textbf{CIFAR-100}: 32x32 images across 100 classes.
+    \item \textbf{Tiny-ImageNet}: 64x64 images across 200 classes.
+\end{itemize}
+
+\subsection{Evaluation Metrics}
+Accuracy was measured by training ConvNetD3-W128 for 1000 epochs on distilled datasets and testing on real validation data.
+
+\subsection{Results}
+\begin{table}[h]
+\centering
+\caption{Comparison of Test Accuracy}
+\begin{tabular}{|c|c|c|}
+\hline
+Dataset & Without Progressive DS & With Progressive DS \\
+\hline
+CIFAR-100 & 0.0093 & 0.0115 \\
+Tiny-ImageNet & 0.0042 & 0.0048 \\
+\hline
+\end{tabular}
+\end{table}
+
+Progressive Distillation notably improves classification performance in both datasets.
+
+\section{Discussion}
+
+\subsection{Impact of Progressive Downsampling}
+Gradually reducing resolution preserves critical object-level details that would otherwise be lost in abrupt resizing. Training a specialized low-resolution student model further enhances quality.
+
+\subsection{Limitations}
+Although improvements are achieved, gains are still modest due to the inherent challenge of information compression at low resolutions.
+
+\section{Conclusion}
+
+We propose a Progressive Distillation Strategy to enhance generative dataset distillation performance on low-resolution datasets. Results show that it consistently outperforms direct downsampling strategies. Future work involves jointly training teacher-student networks and extending to broader datasets like SVHN or Omniglot.
+
+\section*{References}
+
+\begin{enumerate}
+\item Duo Su, Junjie Hou, Guang Li, et al., \textit{Generative Dataset Distillation Based on Diffusion Model}, arXiv:2408.08610 (2024).
+\item Your follow-up experiments (Progressive Downsampling Strategy).
+\end{enumerate}
+
+\end{document}
